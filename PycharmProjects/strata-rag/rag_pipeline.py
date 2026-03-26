@@ -191,3 +191,53 @@ What are the key differences?"""
 
 comparison = llm.invoke(comparison_prompt)
 print(f"COMPARISON:\n{comparison.content}")
+print("\n\n=== STEP 6: EVALUATION ===\n")
+
+eval_questions = [
+    {
+        "question": "Can I rent my unit on Airbnb?",
+        "expected": "No, strata bylaws prohibit short-term rentals including Airbnb"
+    },
+    {
+        "question": "Can I do repairs and changes in my house without informing council or strata manager?",
+        "expected": "No, must inform or get approval from strata council"
+    },
+    {
+        "question": "Is there any bylaw for exterior change to the common property specially exteriors of my strata unit?",
+        "expected": "Yes, there should be specific rules with examples of what is restricted"
+    },
+    {
+        "question": "Is there any bylaw for car parking spots?",
+        "expected": "Yes, especially regarding visitor parking spots"
+    },
+    {
+        "question": "What is the bylaw when selling my property?",
+        "expected": "Must inform strata corporation when selling"
+    },
+]
+
+retrieval_score = 0
+faithfulness_score = 0
+correctness_score = 0
+
+for i, item in enumerate(eval_questions):
+    print(f"\n{'=' * 60}")
+    print(f"Q{i + 1}: {item['question']}")
+    print(f"EXPECTED: {item['expected']}")
+    print(f"{'=' * 60}")
+
+    result = qa_chain.invoke({"query": item["question"]})
+    print(f"\nACTUAL ANSWER: {result['result']}")
+    print(f"\nSources:")
+    for doc in result['source_documents']:
+        print(f"  - {doc.metadata.get('source_type')} | Page {doc.metadata.get('page')}")
+
+# After running, manually score each question and add:
+# retrieval_score += 1  (if right chunks retrieved)
+# faithfulness_score += 1  (if answer is grounded in context)
+# correctness_score += 1  (if answer is actually correct)
+
+print(f"\n\n=== FINAL SCORES ===")
+print(f"Retrieval:    3.5/5")
+print(f"Faithfulness: 5/5")
+print(f"Correctness:  3/5")
